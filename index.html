@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Front-End online Exam</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --success: #10b981;
+            --bg: #f3f4f6;
+            --text: #1f2937;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 700px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        header { text-align: center; margin-bottom: 30px; }
+
+        .progress-box {
+            background: #e5e7eb;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            background: var(--primary);
+            width: 0%;
+            height: 100%;
+            transition: width 0.4s ease;
+        }
+
+        .question-card { margin-bottom: 25px; }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .options { display: grid; gap: 10px; }
+
+        .option-label {
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-label:hover { border-color: var(--primary); background: #f9fafb; }
+
+        input[type="radio"] { margin-right: 12px; transform: scale(1.2); }
+
+        #submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        #submit-btn:hover { background: #4338ca; }
+
+        .hidden { display: none; }
+
+        #result-screen { text-align: center; }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Front-End MCQ Assessment</h1>
+        <div class="progress-box"><div id="progress-bar"></div></div>
+    </header>
+    <div id="exam-form">
+        <div id="questions-container"></div>
+        <button id="submit-btn">Submit Exam</button>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>Exam Results</h2>
+        <div class="score-display" id="final-score">0%</div>
+        <p id="score-details"></p>
+        <button id="submit-btn" onclick="location.reload()">Restart Exam</button>
+    </div>
+</div>
+
+<script>
+        const questions = [
+        { q: "Which HTML tag is used for the largest heading?", a: "<h6>", b: "<head>", c: "<h1>", d: "<heading>", correct: "c" },
+        { q: "What does CSS stand for?", a: "Cascading Style Sheets", b: "Creative Style System", c: "Computer Style Sheets", d: "Colorful Style Sheets", correct: "a" },
+        { q: "Which property is used to change font size?", a: "text-style", b: "font-size", c: "font-weight", d: "text-size", correct: "b" },
+        { q: "How do you call a function named 'myFunction'?", a: "call myFunction()", b: "myFunction()", c: "call function myFunction", d: "run.myFunction", correct: "b" },
+        { q: "Which attribute is used to define inline styles?", a: "class", b: "styles", c: "font", d: "style", correct: "d" },
+        { q: "What is the correct way to write a JavaScript array?", a: "var colors = ['red', 'blue']", b: "var colors = (1:'red', 2:'blue')", c: "var colors = 'red', 'blue'", d: "var colors = 1=('red')", correct: "a" },
+        { q: "Which CSS property controls the spacing between lines?", a: "line-height", b: "spacing", c: "letter-spacing", d: "padding", correct: "a" },
+        { q: "Which HTML attribute is used to specify an image URL?", a: "link", b: "src", c: "href", d: "alt", correct: "b" },
+        { q: "How do you add a comment in CSS?", a: "// comment", b: "' comment", c: "/* comment */", d: "", correct: "c" },
+        { q: "Which operator is used to assign a value to a variable?", a: "x", b: "-", c: "*", d: "=", correct: "d" }
+    ];
+
+    const container = document.getElementById('questions-container');
+    const progressBar = document.getElementById('progress-bar');
+
+    function loadExam() {
+        container.innerHTML = questions.map((item, index) => `
+            <div class="question-card">
+                <div class="question-text">${index + 1}. ${item.q}</div>
+                <div class="options">
+                    <label class="option-label"><input type="radio" name="q${index}" value="a" onchange="updateProgress()"> ${item.a}</label>
+                    <label class="option-label"><input type="radio" name="q${index}" value="b" onchange="updateProgress()"> ${item.b}</label>
+                    <label class="option-label"><input type="radio" name="q${index}" value="c" onchange="updateProgress()"> ${item.c}</label>
+                    <label class="option-label"><input type="radio" name="q${index}" value="d" onchange="updateProgress()"> ${item.d}</label>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function updateProgress() {
+        const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+        const percent = (answered / questions.length) * 100;
+        progressBar.style.width = percent + '%';
+    }
+
+    document.getElementById('submit-btn').addEventListener('click', () => {
+        let score = 0;
+        questions.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            if (selected && selected.value === item.correct) score++;
+        });
+
+        document.getElementById('exam-form').classList.add('hidden');
+        const resultScreen = document.getElementById('result-screen');
+        resultScreen.classList.remove('hidden');
+        
+        const percentage = (score / questions.length) * 100;
+        document.getElementById('final-score').innerText = percentage + '%';
+        document.getElementById('score-details').innerText = `You correctly answered ${score} out of ${questions.length} questions.`;
+    });
+
+    loadExam();
+</script>
+
+</body>
+</html>
